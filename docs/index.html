@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <meta name="theme-color" content="#101114">
+
+  <title>WebP Converter</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101114;
+      --panel: #1b1c22;
+      --border: #30313a;
+      --text: #f5f5f7;
+      --muted: #999ba8;
+      --accent: #a78bfa;
+      --green: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      padding-bottom: max(30px, env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+    }
+
+    .app {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 26px;
+    }
+
+    h1 {
+      font-size: 23px;
+      margin: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .dropzone {
+      border: 2px dashed #555065;
+      border-radius: 15px;
+      padding: 35px 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .dropzone.active {
+      border-color: var(--accent);
+      background: #a78bfa12;
+    }
+
+    .upload-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    button, .file-button {
+      background: #a78bfa;
+      color: #171321;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 17px;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: #30313b;
+      color: white;
+    }
+
+    button.success {
+      background: #4ade80;
+      color: #102016;
+    }
+
+    input[type=file] {
+      display: none;
+    }
+
+    .settings {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .quality-value {
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 19px;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .results-header h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .image-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .preview {
+      width: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      display: block;
+      background:
+        repeating-conic-gradient(#292a31 0 25%, #202128 0 50%)
+        50% / 20px 20px;
+    }
+
+    .image-info {
+      padding: 13px;
+    }
+
+    .filename {
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .file-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 10px 0;
+    }
+
+    .saving {
+      color: var(--green);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .actions button {
+      flex: 1;
+      padding: 11px 7px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toolbar button {
+      flex: 1;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0;
+      min-height: 20px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 25px 10px;
+      font-size: 13px;
+    }
+
+    .install {
+      display: none;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 30px;
+    }
+  </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png"></head>
+
+<body>
+<div class="app">
+
+  <header>
+    <div>
+      <h1>WebP Converter</h1>
+      <div class="subtitle">Convert images. Save space. Share easily.</div>
+    </div>
+    <button class="secondary install" id="installBtn">
+      Install
+    </button>
+  </header>
+
+  <section class="panel">
+    <div class="dropzone" id="dropzone">
+      <div class="upload-icon">🖼️</div>
+      <strong>Choose or drop images</strong>
+      <p class="hint">JPG, PNG, JPEG, WebP and other supported image formats</p>
+      <label for="fileInput" class="file-button">
+        Select images
+      </label>
+      <input id="fileInput" type="file"
+             accept="image/*" multiple>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="settings">
+      <strong>WebP quality</strong>
+      <span class="quality-value" id="qualityValue">10%</span>
+    </div>
+
+    <input id="quality" type="range"
+           min="10" max="100" value="10" step="5">
+
+    <div class="settings hint">
+      <span>Smaller file</span>
+      <span>Higher quality</span>
+    </div>
+
+    <p class="hint">
+      Higher quality generally produces larger files.
+      Conversion happens locally on your device.
+    </p>
+
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="panel">
+    <div class="results-header">
+      <h2>Converted images</h2>
+      <span class="hint" id="count">0 images</span>
+    </div>
+
+    <div id="results">
+      <div class="empty">
+        Your converted images will appear here.
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="downloadAll" disabled>
+        ↓ Download all
+      </button>
+      <button id="shareAll" class="success" disabled>
+        ↗ Share all
+      </button>
+    </div>
+  </section>
+
+  <div class="footer">
+    Private · Offline capable · No server uploads
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const fileInput = $("fileInput");
+const dropzone = $("dropzone");
+const qualityInput = $("quality");
+const qualityValue = $("qualityValue");
+const results = $("results");
+const statusBox = $("status");
+
+let convertedImages = [];
+let objectUrls = [];
+let processing = false;
+
+// Format bytes.
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + " B";
+
+  const units = ["KB", "MB", "GB"];
+  let size = bytes / 1024;
+  let index = 0;
+
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index++;
+  }
+
+  return size.toFixed(2) + " " + units[index];
+}
+
+function setStatus(message) {
+  statusBox.textContent = message;
+}
+
+qualityInput.addEventListener("input", () => {
+  qualityValue.textContent = qualityInput.value + "%";
+});
+
+// Convert image to WebP.
+async function convertToWebP(file, quality) {
+  let bitmap;
+
+  try {
+    if ("createImageBitmap" in window) {
+      bitmap = await createImageBitmap(file);
+    } else {
+      bitmap = await loadImageFallback(file);
+    }
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(bitmap, 0, 0);
+
+    if (bitmap.close) bitmap.close();
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(result => {
+        if (result) resolve(result);
+        else reject(new Error("WebP encoding failed"));
+      }, "image/webp", quality);
+    });
+
+    // Ensure browser actually encoded WebP.
+    if (blob.type !== "image/webp") {
+      throw new Error("WebP encoding is not supported by this browser");
+    }
+
+    return blob;
+
+  } catch (error) {
+    if (bitmap && bitmap.close) bitmap.close();
+    throw error;
+  }
+}
+
+function loadImageFallback(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+
+      resolve({
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+        close() {}
+      });
+
+      // Note: fallback dimensions alone are insufficient for drawing.
+      // Modern supported browsers use createImageBitmap.
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Unable to read image"));
+    };
+
+    image.src = url;
+  });
+}
+
+// Main conversion queue.
+async function processImages(files) {
+  if (processing) return;
+
+  const images = Array.from(files).filter(file =>
+    file.type.startsWith("image/") && file.size > 0
+  );
+
+  if (!images.length) {
+    setStatus("Please select valid image files.");
+    return;
+  }
+
+  processing = true;
+  $("downloadAll").disabled = true;
+  $("shareAll").disabled = true;
+
+  let successCount = 0;
+
+  for (let i = 0; i < images.length; i++) {
+    const file = images[i];
+
+    setStatus(
+      `Converting ${i + 1} of ${images.length}: ${file.name}`
+    );
+
+    try {
+      const blob = await convertToWebP(
+        file,
+        Number(qualityInput.value) / 100
+      );
+
+      const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
+
+      convertedImages.push({
+        blob,
+        name,
+        originalSize: file.size,
+        convertedSize: blob.size
+      });
+
+      successCount++;
+
+      renderResults();
+
+    } catch (error) {
+      console.error(error);
+      setStatus(`Could not convert ${file.name}: ${error.message}`);
+    }
+  }
+
+  processing = false;
+
+  $("downloadAll").disabled = !convertedImages.length;
+  $("shareAll").disabled = !convertedImages.length;
+
+  setStatus(
+    `${successCount} of ${images.length} images converted.`
+  );
+}
+
+// Render converted image cards.
+function renderResults() {
+  objectUrls.forEach(url => URL.revokeObjectURL(url));
+  objectUrls = [];
+
+  results.innerHTML = "";
+
+  convertedImages.forEach((item, index) => {
+    const url = URL.createObjectURL(item.blob);
+    objectUrls.push(url);
+
+    const saving = (
+      (1 - item.convertedSize / item.originalSize) * 100
+    ).toFixed(1);
+
+    const card = document.createElement("div");
+    card.className = "image-card";
+
+    const img = document.createElement("img");
+    img.className = "preview";
+    img.src = url;
+    img.alt = item.name;
+
+    const info = document.createElement("div");
+    info.className = "image-info";
+
+    const filename = document.createElement("div");
+    filename.className = "filename";
+    filename.textContent = item.name;
+
+    const stats = document.createElement("div");
+    stats.className = "file-stats";
+
+    const original = document.createElement("span");
+    original.textContent =
+      "Original: " + formatBytes(item.originalSize);
+
+    const converted = document.createElement("span");
+    converted.textContent =
+      "WebP: " + formatBytes(item.convertedSize);
+
+    stats.append(original, converted);
+
+    const savingText = document.createElement("div");
+    savingText.className = "hint saving";
+    savingText.textContent = saving >= 0
+      ? `${saving}% smaller`
+      : `${Math.abs(saving)}% larger`;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const downloadBtn = document.createElement("button");
+    downloadBtn.textContent = "↓ Download";
+    downloadBtn.addEventListener("click", () => {
+      download(item);
+    });
+
+    const shareBtn = document.createElement("button");
+    shareBtn.className = "success";
+    shareBtn.textContent = "↗ Share";
+    shareBtn.addEventListener("click", () => {
+      share([item]);
+    });
+
+    actions.append(downloadBtn, shareBtn);
+
+    info.append(filename, stats, savingText, actions);
+    card.append(img, info);
+
+    results.append(card);
+  });
+
+  $("count").textContent =
+    convertedImages.length + " images";
+}
+
+function download(item) {
+  const url = URL.createObjectURL(item.blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = item.name;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// Native Android sharing.
+async function share(items) {
+  try {
+    const files = items.map(item =>
+      new File(
+        [item.blob],
+        item.name,
+        { type: "image/webp" }
+      )
+    );
+
+    if (
+      !navigator.share ||
+      !navigator.canShare ||
+      !navigator.canShare({ files })
+    ) {
+      items.forEach(download);
+      setStatus("Native file sharing unavailable. Downloading instead.");
+      return;
+    }
+
+    await navigator.share({
+      files,
+      title: "Converted WebP images"
+    });
+
+    setStatus("Share sheet opened.");
+
+  } catch (error) {
+    if (error.name === "AbortError") {
+      setStatus("Sharing cancelled.");
+    } else {
+      console.error(error);
+      setStatus("Unable to share images.");
+    }
+  }
+}
+
+// File selection.
+fileInput.addEventListener("change", event => {
+  processImages(event.target.files);
+  fileInput.value = "";
+});
+
+// Drag and drop.
+["dragenter", "dragover"].forEach(type => {
+  dropzone.addEventListener(type, event => {
+    event.preventDefault();
+    dropzone.classList.add("active");
+  });
+});
+
+["dragleave", "drop"].forEach(type => {
+  dropzone.addEventListener(type, event => {
+    event.preventDefault();
+    dropzone.classList.remove("active");
+  });
+});
+
+dropzone.addEventListener("drop", event => {
+  processImages(event.dataTransfer.files);
+});
+
+// Bulk actions.
+$("downloadAll").addEventListener("click", () => {
+  convertedImages.forEach(download);
+});
+
+$("shareAll").addEventListener("click", () => {
+  share(convertedImages);
+});
+
+// IndexedDB: retrieve shared images.
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("webp-converter-db", 1);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains("shared-images")) {
+        db.createObjectStore("shared-images", {
+          keyPath: "id",
+          autoIncrement: true
+        });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function getSharedImages() {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      "shared-images",
+      "readwrite"
+    );
+
+    const store = transaction.objectStore("shared-images");
+    const request = store.getAll();
+
+    request.onsuccess = () => {
+      const entries = request.result;
+
+      store.clear();
+
+      transaction.oncomplete = () => {
+        db.close();
+        resolve(entries);
+      };
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+// Check incoming share.
+async function checkIncomingShare() {
+  const params = new URLSearchParams(location.search);
+
+  if (params.has("shareError")) {
+    setStatus("No supported images were received.");
+    history.replaceState({}, "", "/");
+    return;
+  }
+
+  if (!params.has("shared")) return;
+
+  history.replaceState({}, "", "/");
+
+  try {
+    const entries = await getSharedImages();
+
+    if (entries.length) {
+      processImages(entries.map(entry => entry.file));
+    } else {
+      setStatus("No shared images found.");
+    }
+
+  } catch (error) {
+    console.error(error);
+    setStatus("Unable to retrieve shared images.");
+  }
+}
+
+// PWA installation.
+let installPrompt;
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  $("installBtn").style.display = "block";
+});
+
+$("installBtn").addEventListener("click", async () => {
+  if (!installPrompt) return;
+
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+
+  installPrompt = null;
+  $("installBtn").style.display = "none";
+});
+
+// Register service worker.
+async function initialize() {
+  if ("serviceWorker" in navigator) {
+    try {
+      await navigator.serviceWorker.register("/sw.js", {
+        scope: "/"
+      });
+    } catch (error) {
+      console.error("Service worker registration failed", error);
+    }
+  }
+
+  await checkIncomingShare();
+}
+
+initialize();
+</script>
+
+</body>
+</html>
