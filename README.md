@@ -1,4 +1,4 @@
-# Project Name
+# ShareInWebP
 
 A lightweight webapp to quickly share images in WebP. Useful to share AVIF files in a hurry.
 
