@@ -13,10 +13,45 @@ export default defineConfig({
     },
 
     manifest: {
+      id: "/",
+      start_url: "/",
+      scope: "/",
       name: 'share-webp',
       short_name: 'ShareWebP',
+      display: "standalone",
+      orientation: "portrait",
       description: 'Quickly share pictures in WebP',
       theme_color: '#ffffff',
+      background_color: "#ffffff",
+      icons: [
+          {
+            src: "/icons/icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any"
+          },
+          {
+            src: "/icons/icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any"
+          }
+        ],
+      share_target: {
+        action: "/",
+        method: "POST",
+        enctype: "multipart/form-data",
+        params: {
+          files: [
+            {
+              "name": "images",
+              "accept": [
+                "image/*"
+              ]
+            }
+          ]
+        }
+      }
     },
 
     workbox: {
