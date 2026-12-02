@@ -17,5 +17,11 @@
   "overrides": {
     "sharp": "^0.33.5",
     "sharp-ico": "^0.1.5"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capgo/capacitor-share-target": "^9.0.0"
   }
 }
