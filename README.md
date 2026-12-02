@@ -14,23 +14,6 @@ A lightweight webapp to quickly share images in WebP. Useful to share AVIF files
 
 - **Build Tool:** Vite
 - **Language:** Vanilla JavaScript (ES Modules)
-- **PWA Integration:** [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox)
-
-## 📂 Project Structure
-
-```text
-├── public/
-│   ├── pwa-192x192.png      # Standard PWA icon
-│   ├── pwa-512x512.png      # Splash screen / maskable icon
-│   └── favicon.ico
-├── src/
-│   ├── main.js              # App entry point & SW registration
-│   ├── style.css            # Global styles
-│   └── pwa.js               # Service worker update prompt logic (optional)
-├── index.html               # Main HTML entry point
-├── vite.config.js           # Vite & VitePWA configuration
-└── package.json
-```
 
 ## 🚀 Getting Started
 
